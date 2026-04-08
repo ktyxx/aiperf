@@ -881,6 +881,9 @@ class TokenCounts:
     reasoning: int | None = None
     """The number of reasoning tokens. None if token count could not be calculated or the model does not support reasoning."""
 
+    cached: int | None = None
+    """The number of cached prompt tokens. None if token count could not be calculated or the server does not support prefix caching."""
+
 
 @dataclass
 class ParsedResponseRecord:

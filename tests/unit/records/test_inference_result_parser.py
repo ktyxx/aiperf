@@ -47,6 +47,7 @@ def make_parsed_response(
     prompt_tokens: int | None = None,
     completion_tokens: int | None = None,
     reasoning_tokens: int | None = None,
+    cached_tokens: int | None = None,
     include_usage: bool = True,
 ) -> ParsedResponse:
     """Create a ParsedResponse with optional usage data."""
@@ -60,6 +61,10 @@ def make_parsed_response(
         if reasoning_tokens is not None:
             usage_data["completion_tokens_details"] = {
                 "reasoning_tokens": reasoning_tokens
+            }
+        if cached_tokens is not None:
+            usage_data["prompt_tokens_details"] = {
+                "cached_tokens": cached_tokens
             }
         usage = Usage(usage_data) if usage_data else None
 
@@ -406,6 +411,36 @@ class TestServerTokenCount:
         )
 
         assert result == expected_output
+
+    @pytest.mark.parametrize(
+        "prompt_tokens,cached_tokens,expected_cached",
+        [
+            (4800, 3200, 3200),
+            (4800, None, None),
+            (4800, 0, 0),
+        ],
+        ids=["with_cached", "no_cached", "zero_cached"],
+    )  # fmt: skip
+    async def test_cached_tokens_extraction(
+        self,
+        setup_inference_parser,
+        prompt_tokens,
+        cached_tokens,
+        expected_cached,
+    ):
+        """Cached token count is extracted from prompt_tokens_details."""
+        responses = [
+            make_parsed_response(
+                prompt_tokens=prompt_tokens,
+                completion_tokens=256,
+                cached_tokens=cached_tokens,
+            )
+        ]
+        result = setup_inference_parser._extract_server_cached_token_count(
+            responses
+        )
+
+        assert result == expected_cached
 
     async def test_warning_when_no_usage_provided(
         self, server_token_parser, request_record

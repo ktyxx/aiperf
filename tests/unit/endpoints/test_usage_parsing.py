@@ -219,6 +219,7 @@ class TestUsageModelProperties:
                     "completion_tokens": 5,
                     "total_tokens": 15,
                     "reasoning_tokens": None,
+                    "cached_tokens": None,
                 },
             ),
             # Anthropic naming (input/output tokens)
@@ -233,6 +234,7 @@ class TestUsageModelProperties:
                     "completion_tokens": 5,
                     "total_tokens": 15,
                     "reasoning_tokens": None,
+                    "cached_tokens": None,
                 },
             ),
             # OpenAI with reasoning tokens
@@ -249,7 +251,47 @@ class TestUsageModelProperties:
                     "prompt_tokens": 20,
                     "completion_tokens": 60,
                     "reasoning_tokens": 50,
+                    "cached_tokens": None,
                     "total_tokens": 80,
+                },
+            ),
+            # OpenAI with cached tokens (prefix caching)
+            (
+                {
+                    "prompt_tokens": 4800,
+                    "completion_tokens": 256,
+                    "total_tokens": 5056,
+                    "prompt_tokens_details": {
+                        "cached_tokens": 3200,
+                    },
+                },
+                {
+                    "prompt_tokens": 4800,
+                    "completion_tokens": 256,
+                    "reasoning_tokens": None,
+                    "cached_tokens": 3200,
+                    "total_tokens": 5056,
+                },
+            ),
+            # OpenAI with both reasoning and cached tokens
+            (
+                {
+                    "prompt_tokens": 4800,
+                    "completion_tokens": 560,
+                    "total_tokens": 5360,
+                    "prompt_tokens_details": {
+                        "cached_tokens": 3200,
+                    },
+                    "completion_tokens_details": {
+                        "reasoning_tokens": 300,
+                    },
+                },
+                {
+                    "prompt_tokens": 4800,
+                    "completion_tokens": 560,
+                    "reasoning_tokens": 300,
+                    "cached_tokens": 3200,
+                    "total_tokens": 5360,
                 },
             ),
         ],
@@ -262,6 +304,7 @@ class TestUsageModelProperties:
         assert usage.completion_tokens == expected["completion_tokens"]
         assert usage.total_tokens == expected["total_tokens"]
         assert usage.reasoning_tokens == expected["reasoning_tokens"]
+        assert usage.cached_tokens == expected["cached_tokens"]
 
     @pytest.mark.parametrize(
         "usage_data,missing_fields",
@@ -269,7 +312,7 @@ class TestUsageModelProperties:
             # No special fields at all
             (
                 {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
-                ["reasoning_tokens"],
+                ["reasoning_tokens", "cached_tokens"],
             ),
         ],
     )

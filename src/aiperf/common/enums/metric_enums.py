@@ -682,6 +682,9 @@ class MetricFlags(Flag):
     SUPPORTS_REASONING = 1 << 8
     """Metrics that are only applicable to reasoning-based models and endpoints."""
 
+    SUPPORTS_CACHING = 1 << 17
+    """Metrics that are only applicable to models and endpoints that support prefix caching."""
+
     EXPERIMENTAL = 1 << 9
     """Metrics that are experimental and are not yet ready for production use, and may be subject to change.
     They will not be displayed in the console output or exported to files without developer mode enabled."""

@@ -283,6 +283,7 @@ class InferenceResultParser(CommunicationMixin):
         """
         input_token_count = self._extract_server_input_token_count(responses)
         reasoning_token_count = self._extract_server_reasoning_token_count(responses)
+        cached_token_count = self._extract_server_cached_token_count(responses)
         output_token_count = self._extract_server_output_token_count(
             responses, reasoning_token_count
         )
@@ -291,6 +292,7 @@ class InferenceResultParser(CommunicationMixin):
             input=input_token_count,
             reasoning=reasoning_token_count,
             output=output_token_count,
+            cached=cached_token_count,
         )
 
         # Warn if server provided no usage information
@@ -378,6 +380,7 @@ class InferenceResultParser(CommunicationMixin):
             input=input_token_count,
             reasoning=reasoning_token_count,
             output=output_token_count,
+            cached=None,
         )
 
     def _extract_server_input_token_count(
@@ -416,6 +419,25 @@ class InferenceResultParser(CommunicationMixin):
         for response in reversed(responses):
             if response.usage and response.usage.reasoning_tokens is not None:
                 return response.usage.reasoning_tokens
+        return None
+
+    def _extract_server_cached_token_count(
+        self, responses: list[ParsedResponse]
+    ) -> int | None:
+        """Extract cached token count from server usage field.
+
+        Cached tokens are nested in prompt_tokens_details.cached_tokens
+        per the OpenAI API specification.
+
+        Args:
+            responses: List of parsed responses from the server
+
+        Returns:
+            Server-reported cached tokens, or None if unavailable
+        """
+        for response in reversed(responses):
+            if response.usage and response.usage.cached_tokens is not None:
+                return response.usage.cached_tokens
         return None
 
     def _extract_server_output_token_count(
